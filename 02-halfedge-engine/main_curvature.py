@@ -97,3 +97,20 @@ def principal_curvature(verts, faces):
         k_v[v] = K1, K2
 
     return k_v
+
+def laplacian(verts, faces):
+    w, _ = contagent_weights(verts, faces)
+    N = len(verts)
+    W = np.zeros((N, N))
+    for (i, j), wij in w.items():
+        W[i][j] = wij
+        W[j][i] = wij
+    D = np.diag(W.sum(axis=1))
+
+    L = D - W
+    _, v_area, _ = curvature(verts, faces)
+    M = np.zeros((N, N))
+    for i in range(N):
+        M[i][i] = v_area[i]
+
+    return L, M
