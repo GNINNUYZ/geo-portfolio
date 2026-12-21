@@ -3,6 +3,17 @@ import os, sys
 import nibabel as nib
 import numpy as np
 
+def meta_data(path):
+    img = nib.load(path)
+    img = nib.as_closest_canonical(img)
+
+    dtype = img.get_data_dtype() 
+    arr = np.asarray(img.dataobj, dtype=np.float32)
+    affine = img.affine
+    spacing = img.header.get_zooms()[:3]
+
+    print((arr.shape, dtype, nib.aff2axcodes(affine), spacing))
+    
 def check_form(path):
     img = nib.load(path)
     img = nib.as_closest_canonical(img)
@@ -13,6 +24,7 @@ def check_form(path):
     img1 = nib.Nifti1Image(arr, affine1)
     img1.set_qform(affine2, code=2)
     img1.set_sform(affine1, code=2)
+
     nib.save(img1, 'conflict.nii.gz')
 
     img2 = nib.load('conflict.nii.gz')
@@ -40,4 +52,5 @@ def check_form(path):
 if __name__ == "__main__":
     total, passed = check_form('vol.nii.gz')
     print(f'{passed} passed, {total-passed} failed')
+    meta_data('vol.nii.gz')
     sys.exit(0 if passed == total else 1)
