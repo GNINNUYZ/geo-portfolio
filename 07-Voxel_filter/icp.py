@@ -7,9 +7,9 @@ from kdtree import build, kNN
 from voxel_filter import voxel_filter
 
 
-def icp(src, dst, max_iter=50, tol=1e-6):
-    R = np.eye(3)
-    t = np.zeros(3)
+def icp(src, dst, max_iter=50, tol=1e-6, R0=None, t0=None):
+    R = R0 if R0 is not None else np.eye(3)
+    t = t0 if t0 is not None else np.zeros(3)
     prev_error = float('inf')
     t1 = time.time()
     for i in range(max_iter):
