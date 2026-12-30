@@ -2,9 +2,9 @@
 import icp
 import numpy as np
 
-def noise_make(sigma = 0.0, hold_percen = 0.1):
-    rng = np.random.default_rng(0)
-    rng_n = np.random.default_rng(1)
+def noise_make(sigma = 0.0, hold_percen = 0.1, seed=0):
+    rng = np.random.default_rng(seed)
+    rng_n = np.random.default_rng(seed)
 
     pts = rng.random((1000,3)) *10
     hold = pts[-10:]
@@ -86,5 +86,14 @@ if __name__ == '__main__':
     TRE_i, theta, err_t = valid_check(pts, R, t, true_r, true_t)
     stop_reason = 'tol' if i < 49 else 'max_iter'
     print(TRE_i, theta, error, i, t_use, err_t, len(dst)/len(pts), stop_reason)
+
+    for seed in(0, 1, 2):
+        
+        for hold_percentage in (0, 0.3, 0.6):
+            src, dst_cut, dst_noi, true_r, true_t, hold = noise_make(0.05, hold_percentage, seed=seed)
+            R, t, i, t_use, error = icp.icp(src, dst_cut)
+            TRE_i, theta, err_t = valid_check(hold, R, t, true_r, true_t)
+            stop_reason = 'tol' if i < 49 else 'max_iter'
+            print(TRE_i, theta, error, i, t_use, err_t, len(dst_cut)/len(src), stop_reason)
 
         
